@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM Adereso · Portal Cliente</title>
+<style>
+  :root{
+    --bg:#f4f5f7;
+    --panel:#ffffff;
+    --ink:#1b1d21;
+    --muted:#6b7280;
+    --line:#e6e8ec;
+    --brand:#5b46f2;
+    --brand-soft:#efecff;
+    --gold:#c8952b;
+    --green:#16a34a;
+    --green-soft:#e7f6ec;
+    --amber:#e0a90a;
+    --track:#eceef2;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    --sidebar-w:236px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  a{color:inherit;text-decoration:none}
+
+  /* ---------- Layout shell ---------- */
+  .shell{display:flex;min-height:100vh}
+
+  /* ---------- Sidebar (menú izquierda original) ---------- */
+  .sidebar{
+    width:var(--sidebar-w);flex:none;
+    background:var(--panel);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;
+    position:sticky;top:0;height:100vh;
+  }
+  .sb-brand{padding:20px 20px 16px;display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;letter-spacing:-.2px}
+  .sb-brand .dot{width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,var(--brand),#8b7bff)}
+  .sb-nav{padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+  .sb-nav a{
+    display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;
+    font-size:14px;font-weight:600;color:var(--muted);
+  }
+  .sb-nav a .i{width:18px;text-align:center;font-size:15px}
+  .sb-nav a:hover{background:#f4f4f7;color:var(--ink)}
+  .sb-nav a.active{background:var(--brand-soft);color:var(--brand)}
+  .sb-foot{margin-top:auto;padding:16px 20px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .sb-foot .avatar{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+  .sb-foot .who{font-size:13px}
+  .sb-foot .who b{display:block;font-weight:700}
+  .sb-foot .who span{color:var(--muted);font-size:12px}
+
+  /* ---------- Main column ---------- */
+  .main{flex:1;min-width:0}
+  .content{max-width:1000px;margin:0 auto;padding:28px 28px 72px}
+
+  .backlink{color:var(--muted);font-size:13px;display:inline-flex;align-items:center;gap:6px;margin-bottom:10px}
+  .backlink:hover{color:var(--ink)}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.5px;margin:2px 0 4px}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+
+  /* ---------- Tabs (dentro del proyecto) ---------- */
+  .tabs{
+    display:flex;gap:4px;margin:24px 0 22px;
+    border-bottom:1px solid var(--line);overflow-x:auto;
+  }
+  .tab{
+    appearance:none;border:0;background:none;cursor:pointer;
+    font-family:var(--font);font-size:14px;font-weight:600;color:var(--muted);
+    padding:12px 16px;border-bottom:2px solid transparent;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab.active{color:var(--brand);border-bottom-color:var(--brand)}
+  .tab .badge{background:var(--brand-soft);color:var(--brand);font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
+  .tab.new{color:var(--gold)}
+  .tab.new.active{border-bottom-color:var(--gold)}
+
+  .panel{display:none;animation:fade .25s ease}
+  .panel.active{display:block}
+  .view{display:none}
+  .view.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* ---------- Cards / onboarding ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:18px;box-shadow:var(--shadow)}
+  .card h2{font-size:16px;margin:0 0 4px}
+  .card h3{font-size:14px;margin:18px 0 6px}
+  .card p.hint{color:var(--muted);font-size:13px;margin:0 0 10px}
+
+  .done-banner{
+    background:var(--green-soft);border:1px solid #bfe6cb;color:#15683a;
+    border-radius:var(--radius);padding:16px 18px;display:flex;gap:12px;align-items:flex-start;margin-bottom:18px;
+  }
+  .done-banner .ico{font-size:20px;line-height:1}
+  .done-banner b{color:#0f4c2b}
+  .done-banner .go{margin-left:auto;background:#15683a;color:#fff;border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;white-space:nowrap}
+
+  .filelist{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-direction:column;gap:8px}
+  .filelist li{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+  .filelist .ficon{width:28px;height:28px;border-radius:7px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:13px;flex:none}
+  .filelist .fname{font-weight:600;color:var(--ink)}
+  .filelist .fname:hover{text-decoration:underline}
+  .filelist .ftag{color:var(--muted)}
+  .filelist .del{margin-left:auto;color:#c0392b;font-size:12px;cursor:pointer;background:none;border:0}
+
+  .dropzone{border:1.5px dashed #cfd3da;border-radius:12px;padding:20px;text-align:center;color:var(--muted);font-size:13px;background:#fafbfc}
+  .step-num{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:inline-grid;place-items:center;font-weight:700;font-size:13px;margin-right:8px}
+  .textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:var(--font);font-size:13px;resize:vertical}
+  .count{color:var(--muted);font-size:12px;text-align:right;margin-top:4px}
+
+  /* ---------- STATUS TAB ---------- */
+  .status-head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+  .plan-selector{display:flex;flex-direction:column;gap:6px}
+  .plan-selector label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;box-shadow:var(--shadow)}
+  .seg button{appearance:none;border:0;background:none;font-family:var(--font);font-size:13px;font-weight:600;color:var(--muted);padding:9px 16px;border-radius:9px;cursor:pointer;transition:.15s;white-space:nowrap}
+  .seg button.active{background:var(--brand);color:#fff;box-shadow:0 2px 8px rgba(91,70,242,.35)}
+  .seg button:not(.active):hover{color:var(--ink);background:#f2f3f6}
+
+  .plan-name-pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:6px 14px}
+  .plan-cost{font-size:13px;color:var(--muted)}
+  .plan-cost b{color:var(--gold);font-size:15px}
+
+  .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+  @media(max-width:900px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:460px){.metrics{grid-template-columns:1fr}}
+  .metric{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden;min-width:0}
+  .metric .ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;margin-bottom:12px}
+  .metric .label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+  .metric .big{font-size:30px;font-weight:800;letter-spacing:-1px;margin-top:4px;line-height:1}
+  .metric .big span{font-size:16px;color:var(--muted);font-weight:600}
+  .metric .foot{font-size:12px;color:var(--muted);margin-top:8px}
+  .metric .frac-track{height:6px;border-radius:999px;background:var(--track);margin-top:12px;overflow:hidden}
+  .metric .frac-fill{height:100%;border-radius:999px;transition:width .5s ease}
+  .ico.blue{background:var(--brand-soft);color:var(--brand)} .fill.blue{background:var(--brand)}
+  .ico.green{background:var(--green-soft);color:var(--green)} .fill.green{background:var(--green)}
+  .ico.gold{background:#fbf1dc;color:var(--gold)} .fill.gold{background:var(--gold)}
+  .ico.amber{background:#fdf3d3;color:var(--amber)} .fill.amber{background:var(--amber)}
+
+  .hh-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+  .hh-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px;margin-bottom:6px}
+  .hh-top h2{font-size:16px;margin:0}
+  .hh-top .num{font-size:14px;color:var(--muted)}
+  .hh-top .num b{font-size:22px;color:var(--ink);font-weight:800}
+  .hh-bar{height:16px;border-radius:999px;background:var(--track);overflow:hidden;display:flex;margin:12px 0 8px}
+  .hh-seg{height:100%;transition:width .5s ease}
+  .hh-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .hh-legend span{display:inline-flex;align-items:center;gap:6px}
+  .hh-legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .warn{font-size:12px;color:#b45309;background:#fef6e7;border:1px solid #f7e2b0;border-radius:8px;padding:8px 12px;margin-top:10px;display:none}
+
+  .roadmap{margin-top:6px}
+  .rm-title{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:20px 0 10px}
+  .rm-item{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px;display:flex;gap:14px;align-items:center}
+  .rm-check{width:24px;height:24px;border-radius:7px;flex:none;display:grid;place-items:center;font-size:13px;font-weight:700}
+  .rm-check.done{background:var(--green-soft);color:var(--green)}
+  .rm-check.doing{background:var(--brand-soft);color:var(--brand)}
+  .rm-check.todo{background:#f0f1f4;color:#aab0ba}
+  .rm-body{flex:1;min-width:0}
+  .rm-name{font-weight:700;font-size:14px}
+  .rm-desc{font-size:12px;color:var(--muted)}
+  .rm-hh{text-align:right;flex:none}
+  .rm-hh .val{font-size:14px;font-weight:800}
+  .rm-hh .val small{color:var(--muted);font-weight:600}
+  .rm-mini{height:5px;width:120px;border-radius:999px;background:var(--track);margin-top:6px;overflow:hidden}
+  .rm-mini i{display:block;height:100%;border-radius:999px}
+  @media(max-width:560px){.rm-mini{width:80px}}
+
+  .setup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+  @media(max-width:760px){.setup{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:460px){.setup{grid-template-columns:1fr}}
+  .setup .chip{border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;gap:10px;align-items:flex-start}
+  .setup .chip .ci{font-size:18px;flex:none}
+  .setup .chip .ct{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+  .setup .chip .cv{font-size:14px;font-weight:700;margin-top:2px}
+
+  .foot-note{color:var(--muted);font-size:12px;text-align:center;margin:24px 0 0}
+
+  /* ---------- Consentimiento de alcance (Onboarding) ---------- */
+  .consent{border:1px solid #e2ddff;background:#f7f6ff;border-radius:var(--radius);padding:20px 22px}
+  .consent h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .consent .legal{font-size:13.5px;line-height:1.6;color:#2c2c33;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0 14px}
+  .consent .legal b{color:#2a2470}
+  .consent-check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--ink);cursor:pointer;user-select:none}
+  .consent-check input{width:18px;height:18px;margin-top:1px;flex:none;accent-color:var(--brand);cursor:pointer}
+  .consent-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
+  .btn-primary{appearance:none;border:0;border-radius:10px;background:var(--brand);color:#fff;font-family:var(--font);font-size:14px;font-weight:700;padding:11px 20px;cursor:pointer;transition:.15s}
+  .btn-primary:hover{background:#4a37d6}
+  .btn-primary:disabled{background:#c9c4ec;cursor:not-allowed}
+  .consent-meta{font-size:12px;color:var(--muted)}
+  .consent-sent{
+    display:none;align-items:flex-start;gap:12px;
+    background:var(--green-soft);border:1px solid #bfe6cb;color:#15683a;
+    border-radius:12px;padding:14px 16px;margin-top:14px;font-size:13px;
+  }
+  .consent-sent .cs-ico{font-size:18px;line-height:1;flex:none}
+  .consent-sent b{color:#0f4c2b}
+  .consent-sent.wait{background:#fff7e6;border-color:#f7e2b0;color:#7a5600}
+  .consent-sent.wait b{color:#5c4100}
+  .consent.locked{opacity:.65}
+
+  /* aviso contextual + elección de arranque */
+  .consent-notice{display:flex;gap:11px;align-items:flex-start;background:#fff7e6;border:1px solid #f7e2b0;border-radius:12px;padding:13px 15px;font-size:13px;color:#7a5600;margin:0 0 14px;transition:.2s}
+  .consent-notice .cn-ico{font-size:17px;line-height:1;flex:none}
+  .consent-notice b{color:#5c4100}
+  .consent-notice.go{background:var(--green-soft);border-color:#bfe6cb;color:#1d6b41}
+  .consent-notice.go b{color:#0f4c2b}
+
+  .start-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+  @media(max-width:560px){.start-choice{grid-template-columns:1fr}}
+  .start-choice .opt{
+    border:1.5px solid var(--line);border-radius:14px;padding:15px 16px 15px 44px;cursor:pointer;
+    transition:.15s;background:#fff;position:relative
+  }
+  .start-choice .opt:hover{border-color:#c9c0ff;transform:translateY(-1px)}
+  .start-choice .opt input{position:absolute;opacity:0;pointer-events:none}
+  /* radio visual */
+  .start-choice .opt .radio-dot{position:absolute;left:15px;top:16px;width:18px;height:18px;border-radius:50%;border:2px solid #cfd3da;background:#fff;transition:.15s}
+  .start-choice .opt .radio-dot::after{content:"";position:absolute;inset:3px;border-radius:50%;background:transparent;transition:.15s}
+  /* opción "completa" seleccionada → acento verde (positivo, arranca) */
+  .start-choice .opt[data-opt="empezar"].sel{border-color:var(--green);background:var(--green-soft);box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+  .start-choice .opt[data-opt="empezar"].sel .radio-dot{border-color:var(--green)}
+  .start-choice .opt[data-opt="empezar"].sel .radio-dot::after{background:var(--green)}
+  /* opción "esperar" seleccionada → acento ámbar (en pausa) */
+  .start-choice .opt[data-opt="esperar"].sel{border-color:var(--amber);background:#fff7e6;box-shadow:0 0 0 3px rgba(224,169,10,.14)}
+  .start-choice .opt[data-opt="esperar"].sel .radio-dot{border-color:var(--amber)}
+  .start-choice .opt[data-opt="esperar"].sel .radio-dot::after{background:var(--amber)}
+  .start-choice .opt .oh{font-weight:700;font-size:14px;display:flex;align-items:center;gap:7px}
+  .start-choice .opt .od{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45}
+
+  /* botón cambia de color según camino */
+  .btn-primary.go{background:var(--green)}
+  .btn-primary.go:hover{background:#12833b}
+  .btn-primary.wait{background:var(--amber);color:#3d2c00}
+  .btn-primary.wait:hover{background:#c99400}
+
+  #acceptBlock{overflow:hidden;transition:.2s}
+
+  /* ---------- Próximo paso (banner de acción) ---------- */
+  .next-card{
+    display:flex;flex-wrap:wrap;gap:16px;align-items:center;
+    background:linear-gradient(120deg,#5b46f2,#7d6bff);color:#fff;
+    border-radius:var(--radius);padding:18px 20px;margin-bottom:18px;box-shadow:0 8px 24px rgba(91,70,242,.28)
+  }
+  .next-card .nc-ico{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:22px;flex:none}
+  .next-card .nc-body{flex:1;min-width:180px}
+  .next-card .nc-k{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;opacity:.85}
+  .next-card .nc-t{font-size:17px;font-weight:800;margin-top:2px}
+  .next-card .nc-d{font-size:13px;opacity:.9;margin-top:2px}
+  .next-card .nc-when{text-align:right;flex:none}
+  .next-card .nc-when b{font-size:16px;font-weight:800;display:block}
+  .next-card .nc-when span{font-size:12px;opacity:.85}
+
+  /* ---------- Layout de dos columnas (timeline + pendientes) ---------- */
+  .two-col{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-bottom:18px}
+  @media(max-width:760px){.two-col{grid-template-columns:1fr}}
+
+  /* timeline de fases */
+  .timeline{list-style:none;margin:8px 0 0;padding:0;position:relative}
+  .timeline::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .timeline li{position:relative;padding:0 0 16px 34px}
+  .timeline li:last-child{padding-bottom:0}
+  .tl-dot{position:absolute;left:2px;top:1px;width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted)}
+  .tl-dot.done{background:var(--green);border-color:var(--green);color:#fff}
+  .tl-dot.doing{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 0 0 4px var(--brand-soft)}
+  .tl-name{font-weight:700;font-size:14px}
+  .tl-meta{font-size:12px;color:var(--muted)}
+  .tl-badge{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:6px}
+  .tl-badge.done{background:var(--green-soft);color:#15683a}
+  .tl-badge.doing{background:var(--brand-soft);color:var(--brand)}
+  .tl-badge.todo{background:#f0f1f4;color:#9aa0aa}
+
+  /* pendientes del cliente */
+  .todo-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .todo-list li{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:13px}
+  .todo-list .box{width:20px;height:20px;border-radius:6px;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700}
+  .todo-list .box.pend{background:#fdf3d3;color:#8a6100}
+  .todo-list .box.ok{background:var(--green-soft);color:#15683a}
+  .todo-list .tt{font-weight:700}
+  .todo-list .td{color:var(--muted);font-size:12px}
+  .todo-list li.ok .tt{text-decoration:line-through;color:var(--muted)}
+
+  /* ---------- Límites / tope del plan ---------- */
+  .limit-banner{
+    display:flex;gap:12px;align-items:flex-start;
+    background:#f0eeff;border:1px solid #d9d3ff;border-left:4px solid var(--brand);
+    border-radius:12px;padding:14px 16px;margin-bottom:18px;font-size:13px;color:#39338a;
+  }
+  .limit-banner .lb-ico{font-size:18px;line-height:1;flex:none}
+  .limit-banner b{color:#2a2470}
+
+  /* estado de la barra HH según cercanía al tope */
+  .hh-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
+  .hh-status.ok{background:var(--green-soft);color:#15683a}
+  .hh-status.warn{background:#fdf3d3;color:#8a6100}
+  .hh-status.over{background:#fde4e4;color:#a11}
+
+  /* marcador del tope (100%) sobre la barra */
+  .hh-bar{position:relative}
+  .hh-cap{position:absolute;top:-6px;bottom:-6px;right:0;width:2px;background:#111;opacity:.35}
+  .hh-cap::after{content:"tope del plan";position:absolute;top:-16px;right:0;font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap}
+
+  .rm-note{font-size:12px;color:var(--muted);margin-top:8px;padding:10px 12px;background:#fafbfc;border:1px solid var(--line);border-radius:8px}
+  .rm-note b{color:var(--ink)}
+
+  /* item del roadmap que ya está fuera del tope */
+  .rm-item.over{border-color:#f3c2c2;background:#fdf6f6}
+  .rm-check.over{background:#fde4e4;color:#a11}
+
+  /* ---------- Mobile: collapse sidebar to top bar ---------- */
+  @media(max-width:720px){
+    .shell{flex-direction:column}
+    .sidebar{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:0;border-bottom:1px solid var(--line)}
+    .sb-brand{padding:14px 16px}
+    .sb-nav{flex-direction:row;flex-wrap:wrap;padding:0 12px 10px;gap:4px}
+    .sb-nav a{padding:8px 12px}
+    .sb-foot{margin:0 0 0 auto;border-top:0;padding:12px 16px}
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ===== MENÚ LATERAL IZQUIERDA (original) ===== -->
+  <aside class="sidebar">
+    <div class="sb-brand"><span class="dot"></span>CRM Adereso</div>
+    <nav class="sb-nav">
+      <a href="#" data-view="proyecto"><span class="i">📋</span> Onboarding</a>
+      <a href="#" class="active" data-view="status"><span class="i">⚡</span> Status</a>
+      <a href="#"><span class="i">💬</span> QA</a>
+      <a href="#"><span class="i">🤖</span> Bots</a>
+      <a href="#"><span class="i">📑</span> SOPs</a>
+      <a href="#"><span class="i">👥</span> Equipo</a>
+    </nav>
+    <div class="sb-foot">
+      <div class="avatar">SM</div>
+      <div class="who"><b>Mi cuenta</b><span>Cliente Enel</span></div>
+    </div>
+  </aside>
+
+  <!-- ===== COLUMNA PRINCIPAL ===== -->
+  <div class="main">
+    <div class="content">
+      <a class="backlink" href="#">← Mis proyectos</a>
+
+      <!-- ===== VISTA: PROYECTO (Onboarding + APIs) ===== -->
+      <div class="view" id="view-proyecto">
+      <h1>Enel · Automatización venta</h1>
+      <p class="sub">Puedes seguir agregando documentación o APIs cuando quieras.</p>
+
+      <!-- TABS del proyecto -->
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="onboarding">Onboarding</button>
+        <button class="tab" data-tab="apis">APIs <span class="badge">2</span></button>
+      </div>
+
+      <!-- ============ ONBOARDING ============ -->
+      <section class="panel active" id="onboarding">
+        <div class="done-banner">
+          <span class="ico">✅</span>
+          <div>
+            <b>¡Completaste todo!</b><br>
+            Tu Kickoff está agendado. Si tienes más material, puedes seguir agregándolo abajo.
+          </div>
+          <a class="go" href="#">Ir al proyecto</a>
+        </div>
+
+        <div class="card">
+          <h2>Documentación</h2>
+          <h3>Sitio web</h3>
+          <p class="hint">Pon tu sitio y nosotros nos encargamos de armar la personalidad de tu bot. No necesitas preparar un documento extra.</p>
+
+          <h3>Base de conocimiento</h3>
+          <div class="dropzone">Arrastra archivos o haz clic para seleccionar</div>
+          <ul class="filelist">
+            <li>
+              <span class="ficon">📄</span>
+              <a class="fname" href="https://storage.googleapis.com/bot_documents_public/onboarding_uploads/4161-93-enel---automatizaci-n-venta-enel/docs/9f1aadb6d0784e5e8be74dfd68b2f169.docx">FAQ – WhatsApp Inbound_Clientes Libres de Energía.docx</a>
+              <span class="ftag">· FAQs</span>
+              <button class="del">Eliminar</button>
+            </li>
+          </ul>
+
+          <h3>Flujos conversacionales</h3>
+          <p class="hint">Opcional. Si ya tienes flujos definidos, súbelos para revisarlos en el Kickoff; si no, te presentamos uno base.</p>
+          <ul class="filelist">
+            <li>
+              <span class="ficon">🖼️</span>
+              <a class="fname" href="https://storage.googleapis.com/bot_documents_public/onboarding_uploads/4161-93-enel---automatizaci-n-venta-enel/docs/114200b396a04542874b391adab931c7.png">FLUJO 1.png</a>
+              <span class="ftag">· Inicio del flujo</span>
+              <button class="del">Eliminar</button>
+            </li>
+            <li>
+              <span class="ficon">🖼️</span>
+              <a class="fname" href="https://storage.googleapis.com/bot_documents_public/onboarding_uploads/4161-93-enel---automatizaci-n-venta-enel/docs/c66a42f6ed8e49769f7a2fe2bb6dada0.png">FLUJO 2.png</a>
+              <span class="ftag">· Continuación flujo</span>
+              <button class="del">Eliminar</button>
+            </li>
+          </ul>
+          <p class="hint" style="margin-top:12px">▶ Otros materiales (opcional)</p>
+        </div>
+
+        <div class="card consent" id="consentCard">
+          <h3>🖊️ Confirmación de inicio del desarrollo</h3>
+          <p class="hint">¿Tu documentación ya está completa? Elige una opción; de eso depende qué confirmas.</p>
+
+          <div class="start-choice" id="startChoice">
+            <label class="opt sel" data-opt="empezar">
+              <input type="radio" name="startOpt" value="empezar" checked>
+              <span class="radio-dot"></span>
+              <div class="oh">✅ Mi documentación está completa</div>
+              <div class="od">Acepto el alcance e instruyo iniciar el servicio con lo entregado.</div>
+            </label>
+            <label class="opt" data-opt="esperar">
+              <input type="radio" name="startOpt" value="esperar">
+              <span class="radio-dot"></span>
+              <div class="oh">⏳ Sigo reuniendo material</div>
+              <div class="od">Aún me falta documentación. Avísale al equipo que todavía no inicie.</div>
+            </label>
+          </div>
+
+          <!-- Aviso contextual: cambia según la opción elegida -->
+          <div class="consent-notice" id="consentNotice">
+            <span class="cn-ico" id="cnIco">💡</span>
+            <div id="cnText"></div>
+          </div>
+
+          <!-- Solo aparece cuando el cliente declara que su documentación está completa -->
+          <div id="acceptBlock">
+            <div class="legal">
+              La documentación subida para el bot constituye el <b>alcance completo del desarrollo</b>. En caso de faltar algo pendiente que esté <b>incluido dentro del plan contratado</b>, podrá implementarse siempre que el plan lo cubra, pero de forma <b>posterior al inicio del servicio</b>. Cualquier requerimiento fuera del plan se cotizará por separado.
+            </div>
+            <label class="consent-check">
+              <input type="checkbox" id="consentChk">
+              <span>He leído y acepto que la documentación cargada es el alcance completo del desarrollo, en los términos indicados arriba.</span>
+            </label>
+          </div>
+
+          <div class="consent-actions">
+            <button class="btn-primary" id="consentBtn">Aceptar alcance e iniciar servicio</button>
+            <span class="consent-meta" id="consentMeta"></span>
+          </div>
+
+          <div class="consent-sent" id="consentSent">
+            <span class="cs-ico" id="consentSentIco">✅</span>
+            <div id="consentSentBody"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ APIS ============ -->
+      <section class="panel" id="apis">
+        <div class="card">
+          <h2>APIs</h2>
+          <p class="hint">Agrega archivos o documenta APIs manualmente si tienes material nuevo.</p>
+
+          <h3><span class="step-num">1</span>Sube tu documentación de APIs</h3>
+          <p class="hint">Postman collections, Swagger/OpenAPI, PDFs, JSON, etc.</p>
+          <div class="dropzone">Seleccionar archivos</div>
+          <ul class="filelist">
+            <li>
+              <span class="ficon">📄</span>
+              <a class="fname" href="https://storage.googleapis.com/bot_documents_public/onboarding_uploads/4161-93-enel---automatizaci-n-venta-enel/apis/2281938e4f2348ba90d8c8cc55851c3a.docx">API SIMULADOR_.docx</a>
+              <button class="del">Eliminar</button>
+            </li>
+          </ul>
+
+          <h3><span class="step-num">2</span>¿No tienes collection ni Swagger?</h3>
+          <p class="hint">Documenta la API manualmente — es una alternativa, no necesitas las dos.</p>
+
+          <h3>Comentarios adicionales (opcional)</h3>
+          <p class="hint">Contexto extra sobre integraciones, credenciales pendientes, contactos técnicos, etc.</p>
+          <textarea class="textarea" placeholder="Escribe aquí..."></textarea>
+          <div class="count">0/2000</div>
+        </div>
+      </section>
+      </div><!-- /view-proyecto -->
+
+      <!-- ===== VISTA: STATUS (item del menú lateral) ===== -->
+      <div class="view active" id="view-status">
+        <h1>Status del proyecto</h1>
+        <p class="sub">Enel · Automatización venta — así va tu setup, el progreso y lo que queda por consumir.</p>
+
+      <!-- ============ STATUS ============ -->
+      <section class="panel active" id="status">
+
+        <div class="status-head" style="margin-top:22px">
+          <div class="plan-selector">
+            <label>Tipo de plan</label>
+            <div class="seg" id="planSeg">
+              <button data-plan="1" class="active">Plan 1 · Esencial</button>
+              <button data-plan="2">Plan 2 · Inteligente</button>
+              <button data-plan="3">Plan 3 · Avanzado</button>
+              <button data-plan="4">Plan 4 · Enterprise</button>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div class="plan-name-pill" id="planPill">💻 Plan 1 · Esencial</div>
+            <div class="plan-cost" style="margin-top:6px">Costo estimado: <b id="planCost">$558 USD</b></div>
+          </div>
+        </div>
+
+        <div class="limit-banner">
+          <span class="lb-ico">🛡️</span>
+          <div>
+            <b>Estos son los límites incluidos en tu plan.</b> Las cifras marcadas como <b>X/Y</b> muestran lo consumido sobre el máximo contratado (reuniones, endpoints y horas de desarrollo). Al llegar al tope, ese ítem queda cubierto por completo; cualquier alcance adicional se cotiza aparte o requiere subir de plan.
+          </div>
+        </div>
+
+        <div class="next-card">
+          <div class="nc-ico">📌</div>
+          <div class="nc-body">
+            <div class="nc-k">Tu próximo paso</div>
+            <div class="nc-t" id="nextTitle">Reunión de avance de integración</div>
+            <div class="nc-d" id="nextDesc">Revisaremos el estado de los endpoints conectados y los siguientes.</div>
+          </div>
+          <div class="nc-when">
+            <b id="nextWhen">Mar 12 ago</b>
+            <span>10:00 · Google Meet</span>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric">
+            <div class="ico blue">📅</div>
+            <div class="label">Días desde el Kickoff</div>
+            <div class="big" id="mDays">12</div>
+            <div class="foot">Kickoff: 25 jul 2026</div>
+          </div>
+          <div class="metric">
+            <div class="ico green">🗣️</div>
+            <div class="label">Reuniones de desarrollo</div>
+            <div class="big"><span id="mMeetNow">1</span><span>/<span id="mMeetTot">1</span></span></div>
+            <div class="foot" id="mMeetFoot">Acompañamiento post-entrega</div>
+            <div class="frac-track"><div class="frac-fill fill green" id="mMeetBar"></div></div>
+          </div>
+          <div class="metric">
+            <div class="ico gold">🔌</div>
+            <div class="label">Endpoints a conectar</div>
+            <div class="big"><span id="mEpNow">0</span><span>/<span id="mEpTot">0</span></span></div>
+            <div class="foot" id="mEpFoot">Sólo por parte del cliente</div>
+            <div class="frac-track"><div class="frac-fill fill gold" id="mEpBar"></div></div>
+          </div>
+          <div class="metric">
+            <div class="ico amber">⚙️</div>
+            <div class="label">HH de setup consumidas</div>
+            <div class="big"><span id="mHhNow">0</span><span>/<span id="mHhTot">20</span> HH</span></div>
+            <div class="foot" id="mHhFoot">Mantención mensual: 2 HH</div>
+            <div class="frac-track"><div class="frac-fill fill amber" id="mHhBar"></div></div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card" style="margin-bottom:0">
+            <h2>Fases del proyecto</h2>
+            <p class="hint">Dónde estamos y qué viene. Sin sorpresas.</p>
+            <ul class="timeline" id="timeline"></ul>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <h2>Lo que depende de ti</h2>
+            <p class="hint">Para no frenar el avance, estos puntos están de tu lado.</p>
+            <ul class="todo-list" id="clientTodos"></ul>
+          </div>
+        </div>
+
+        <div class="hh-card">
+          <div class="hh-top">
+            <h2>Consumo de horas de desarrollo (setup)</h2>
+            <div style="text-align:right">
+              <span class="hh-status ok" id="hhStatus">Dentro del plan</span>
+              <div class="num" style="margin-top:6px"><b id="hhUsed">0</b> / <span id="hhTotal">20</span> HH · <span id="hhLeft">20</span> HH restantes</div>
+            </div>
+          </div>
+          <div class="hh-bar" id="hhBar"><div class="hh-cap"></div></div>
+          <div class="hh-legend">
+            <span><i style="background:var(--green)"></i> Completado</span>
+            <span><i style="background:var(--brand)"></i> En curso</span>
+            <span><i style="background:var(--track)"></i> Disponible</span>
+          </div>
+          <div class="warn" id="hhWarn">⚠️ El roadmap estimado supera las HH incluidas en este plan. Al llegar al tope, las horas extra se cotizan aparte o requieren pasar al plan superior.</div>
+
+          <div class="rm-note" id="rmNote">Cada ítem del roadmap descuenta horas de tu bolsa de <b><span id="rmNoteTotal">20</span> HH</b>. Cuando la suma llega al tope, no se agregan más horas sin ajustar el plan.</div>
+
+          <div class="rm-title">Roadmap · consumo por item</div>
+          <div class="roadmap" id="roadmap"></div>
+        </div>
+
+        <div class="card">
+          <h2>Lo que incluye tu setup</h2>
+          <p class="hint">Detalle de todo lo que trae tu plan contratado.</p>
+          <div class="setup" id="setupChips"></div>
+        </div>
+
+        <p class="foot-note">Maqueta de portal cliente · Adereso · datos de progreso de ejemplo</p>
+      </section>
+      </div><!-- /view-status -->
+
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ---------- Sidebar (menú izquierda) → cambia de vista ---------- */
+  document.querySelectorAll('.sb-nav a[data-view]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      e.preventDefault();
+      document.querySelectorAll('.sb-nav a').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+      a.classList.add('active');
+      document.getElementById('view-'+a.dataset.view).classList.add('active');
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  /* ---------- Tabs del proyecto ---------- */
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById(t.dataset.tab).classList.add('active');
+    });
+  });
+
+  /* ---------- Plan data ---------- */
+  const PLANS = {
+    "1":{
+      name:"Plan 1 · Esencial", icon:"💻", cost:"$558 USD",
+      hhTotal:20, maint:"2 HH",
+      meetTotal:1, meetNow:1, meetFoot:"Acompañamiento post-entrega: 1 reunión",
+      epTotal:0, epNow:0, epFoot:"Sin integración · sólo por parte del cliente",
+      roadmap:[
+        {name:"Kickoff & levantamiento",       desc:"Definición de alcance y personalidad del bot", est:3, used:3},
+        {name:"Carga de documentos",           desc:"Drive + scraper web simple",                   est:4, used:4},
+        {name:"Configuración IA conversacional",desc:"Gemini / OpenAI / Anthropic",                 est:5, used:3},
+        {name:"Capacitación técnica (1 sesión)",desc:"Sesión con el equipo",                         est:3, used:0},
+        {name:"Capacitación Desk por rol",      desc:"Ejecutivo · analista · administrador",         est:3, used:0},
+        {name:"Reunión post-entrega",           desc:"Acompañamiento final",                         est:2, used:0}
+      ],
+      setup:[
+        {i:"📄",t:"Carga de documentos",v:"Drive + scraper web simple"},
+        {i:"🔌",t:"Integración a sistemas",v:"Sin integración · sólo cliente"},
+        {i:"🧠",t:"Capacitación técnica",v:"1 sesión"},
+        {i:"🗣️",t:"Acompañamiento post-entrega",v:"1 reunión"},
+        {i:"⚙️",t:"Horas máx. de setup",v:"20 HH"},
+        {i:"🔧",t:"Mantención mensual",v:"2 HH"},
+        {i:"🤖",t:"IA Conversacional",v:"Gemini · OpenAI · Anthropic"},
+        {i:"♾️",t:"APIs por usuario",v:"Ilimitadas"},
+        {i:"🎓",t:"Capacitación Desk",v:"1 por cada rol"}
+      ]
+    },
+    "2":{
+      name:"Plan 2 · Inteligente", icon:"✨", cost:"$990 USD",
+      hhTotal:30, maint:"2 HH",
+      meetTotal:3, meetNow:1, meetFoot:"Acompañamiento post-entrega: hasta 3 reuniones",
+      epTotal:4, epNow:1, epFoot:"4 endpoints (API REST)",
+      roadmap:[
+        {name:"Kickoff & levantamiento",        desc:"Definición de alcance y personalidad del bot", est:3, used:3},
+        {name:"Carga de documentos",            desc:"Drive + scraper web simple",                   est:4, used:4},
+        {name:"Integración API REST",           desc:"4 endpoints a conectar",                       est:9, used:2},
+        {name:"Configuración IA conversacional",desc:"Gemini / OpenAI / Anthropic",                  est:6, used:0},
+        {name:"Capacitación técnica (1 sesión)",desc:"Sesión con el equipo",                         est:3, used:0},
+        {name:"Capacitación Desk por rol",      desc:"Ejecutivo · analista · administrador",         est:3, used:0},
+        {name:"Reuniones post-entrega",         desc:"Hasta 3 reuniones de acompañamiento",          est:2, used:0}
+      ],
+      setup:[
+        {i:"📄",t:"Carga de documentos",v:"Drive + scraper web simple"},
+        {i:"🔌",t:"Integración a sistemas",v:"4 endpoints (API REST)"},
+        {i:"🧠",t:"Capacitación técnica",v:"1 sesión"},
+        {i:"🗣️",t:"Acompañamiento post-entrega",v:"Hasta 3 reuniones"},
+        {i:"⚙️",t:"Horas máx. de setup",v:"30 HH"},
+        {i:"🔧",t:"Mantención mensual",v:"2 HH"},
+        {i:"🤖",t:"IA Conversacional",v:"Gemini · OpenAI · Anthropic"},
+        {i:"♾️",t:"APIs por usuario",v:"Ilimitadas"},
+        {i:"🎓",t:"Capacitación Desk",v:"1 por cada rol"}
+      ]
+    },
+    "3":{
+      name:"Plan 3 · Avanzado", icon:"📣", cost:"$1.600 USD",
+      hhTotal:40, maint:"7 HH",
+      meetTotal:4, meetNow:1, meetFoot:"Acompañamiento post-entrega: 4 reuniones (1 mes)",
+      epTotal:8, epNow:2, epFoot:"Hasta 8 endpoints (con BFF)",
+      roadmap:[
+        {name:"Kickoff & levantamiento",         desc:"Definición de alcance y personalidad del bot", est:4, used:4},
+        {name:"Carga de documentos",             desc:"Drive + scraper web simple",                   est:4, used:4},
+        {name:"Integración con BFF",             desc:"Hasta 8 endpoints (capa BFF)",                 est:14, used:3},
+        {name:"Configuración IA conversacional", desc:"Gemini / OpenAI / Anthropic",                  est:6, used:0},
+        {name:"Capacitación técnica (2 sesiones)",desc:"Dos sesiones con el equipo",                  est:4, used:0},
+        {name:"Capacitación Desk por rol",       desc:"Ejecutivo · analista · administrador",         est:3, used:0},
+        {name:"Acompañamiento post-entrega",     desc:"4 reuniones durante 1 mes",                    est:5, used:0}
+      ],
+      setup:[
+        {i:"📄",t:"Carga de documentos",v:"Drive + scraper web simple"},
+        {i:"🔌",t:"Integración a sistemas",v:"Hasta 8 endpoints (con BFF)"},
+        {i:"🧠",t:"Capacitación técnica",v:"2 sesiones"},
+        {i:"🗣️",t:"Acompañamiento post-entrega",v:"4 reuniones (1 mes)"},
+        {i:"⚙️",t:"Horas máx. de setup",v:"40 HH"},
+        {i:"🔧",t:"Mantención mensual",v:"7 HH"},
+        {i:"🤖",t:"IA Conversacional",v:"Gemini · OpenAI · Anthropic"},
+        {i:"♾️",t:"APIs por usuario",v:"Ilimitadas"},
+        {i:"🎓",t:"Capacitación Desk",v:"1 por cada rol"}
+      ]
+    },
+    "4":{
+      name:"Plan 4 · Enterprise", icon:"🏢", cost:"$2.700 USD",
+      hhTotal:60, maint:"7 HH",
+      meetTotal:8, meetNow:1, meetFoot:"Acompañamiento post-entrega: 8 reuniones (2 meses)",
+      epTotal:16, epNow:3, epFoot:"Hasta 16 endpoints (con BFF)",
+      roadmap:[
+        {name:"Kickoff & levantamiento",         desc:"Definición de alcance y personalidad del bot", est:5, used:5},
+        {name:"Carga de documentos",             desc:"Drive + scraper web simple",                   est:5, used:4},
+        {name:"Integración con BFF",             desc:"Hasta 16 endpoints (capa BFF)",                est:24, used:4},
+        {name:"Configuración IA conversacional", desc:"Gemini / OpenAI / Anthropic",                  est:8, used:0},
+        {name:"Capacitación técnica (2 sesiones)",desc:"Dos sesiones con el equipo",                  est:5, used:0},
+        {name:"Capacitación Desk por rol",       desc:"Ejecutivo · analista · administrador",         est:4, used:0},
+        {name:"Acompañamiento post-entrega",     desc:"8 reuniones durante 2 meses",                  est:9, used:0}
+      ],
+      setup:[
+        {i:"📄",t:"Carga de documentos",v:"Drive + scraper web simple"},
+        {i:"🔌",t:"Integración a sistemas",v:"Hasta 16 endpoints (con BFF)"},
+        {i:"🧠",t:"Capacitación técnica",v:"2 sesiones"},
+        {i:"🗣️",t:"Acompañamiento post-entrega",v:"8 reuniones (2 meses)"},
+        {i:"⚙️",t:"Horas máx. de setup",v:"60 HH"},
+        {i:"🔧",t:"Mantención mensual",v:"7 HH"},
+        {i:"🤖",t:"IA Conversacional",v:"Gemini · OpenAI · Anthropic"},
+        {i:"♾️",t:"APIs por usuario",v:"Ilimitadas"},
+        {i:"🎓",t:"Capacitación Desk",v:"1 por cada rol"}
+      ]
+    }
+  };
+
+  const $=id=>document.getElementById(id);
+  function pct(a,b){return b>0?Math.min(100,Math.round(a/b*100)):0;}
+
+  function render(planKey){
+    const p=PLANS[planKey];
+    $('planPill').textContent = p.icon+' '+p.name;
+    $('planCost').textContent = p.cost;
+
+    $('mMeetNow').textContent=p.meetNow;
+    $('mMeetTot').textContent=p.meetTotal;
+    $('mMeetFoot').textContent=p.meetFoot;
+    $('mMeetBar').style.width=pct(p.meetNow,p.meetTotal)+'%';
+
+    $('mEpNow').textContent=p.epNow;
+    $('mEpTot').textContent=p.epTotal;
+    $('mEpFoot').textContent=p.epFoot;
+    $('mEpBar').style.width=pct(p.epNow,p.epTotal)+'%';
+
+    let used=0, est=0;
+    p.roadmap.forEach(r=>{used+=r.used; est+=r.est;});
+
+    $('mHhNow').textContent=used;
+    $('mHhTot').textContent=p.hhTotal;
+    $('mHhFoot').textContent='Mantención mensual: '+p.maint;
+    $('mHhBar').style.width=pct(used,p.hhTotal)+'%';
+
+    $('hhUsed').textContent=used;
+    $('hhTotal').textContent=p.hhTotal;
+    $('hhLeft').textContent=Math.max(0,p.hhTotal-used);
+    $('rmNoteTotal').textContent=p.hhTotal;
+
+    // estado según cercanía / superación del tope (usado + estimado por venir)
+    const projected = est; // horas totales que exige el roadmap
+    const usePct = pct(used,p.hhTotal);
+    const st = $('hhStatus');
+    if(projected>p.hhTotal){
+      st.className='hh-status over'; st.textContent='Excede el plan';
+    } else if(usePct>=80){
+      st.className='hh-status warn'; st.textContent='Cerca del tope';
+    } else {
+      st.className='hh-status ok'; st.textContent='Dentro del plan';
+    }
+
+    let inProgress=0;
+    p.roadmap.forEach(r=>{ if(r.used>0 && r.used<r.est) inProgress+=(r.est-r.used); });
+    const doneW=pct(used,p.hhTotal);
+    const progW=pct(inProgress,p.hhTotal);
+    $('hhBar').innerHTML=
+      `<div class="hh-seg" style="width:${doneW}%;background:var(--green)"></div>`+
+      `<div class="hh-seg" style="width:${Math.min(progW,100-doneW)}%;background:var(--brand)"></div>`+
+      `<div class="hh-cap"></div>`;
+
+    $('hhWarn').style.display = est>p.hhTotal ? 'block' : 'none';
+
+    // marca items cuyo consumo acumulado (estimado) cae fuera del tope
+    let cum=0;
+    $('roadmap').innerHTML = p.roadmap.map(r=>{
+      cum+=r.est;
+      const over = cum>p.hhTotal;
+      let state='todo',lbl='—';
+      if(r.used>=r.est){state='done';lbl='✓';}
+      else if(r.used>0){state='doing';lbl='•';}
+      const w=pct(r.used,r.est);
+      const barColor = state==='done'?'var(--green)':state==='doing'?'var(--brand)':'var(--track)';
+      const overTag = over ? ` <span style="color:#a11;font-weight:700">· fuera del tope</span>` : '';
+      return `<div class="rm-item ${over?'over':''}">
+        <div class="rm-check ${over?'over':state}">${over?'!':lbl}</div>
+        <div class="rm-body">
+          <div class="rm-name">${r.name}${overTag}</div>
+          <div class="rm-desc">${r.desc}</div>
+        </div>
+        <div class="rm-hh">
+          <div class="val">${r.used}<small>/${r.est} HH</small></div>
+          <div class="rm-mini"><i style="width:${w}%;background:${barColor}"></i></div>
+        </div>
+      </div>`;
+    }).join('');
+
+    $('setupChips').innerHTML = p.setup.map(c=>
+      `<div class="chip"><div class="ci">${c.i}</div><div><div class="ct">${c.t}</div><div class="cv">${c.v}</div></div></div>`
+    ).join('');
+
+    // ---------- Timeline de fases (derivada del roadmap) ----------
+    let firstDoing=true;
+    let nextItem=null;
+    $('timeline').innerHTML = p.roadmap.map(r=>{
+      let st='todo',dot='',badge='Pendiente';
+      if(r.used>=r.est){st='done';dot='✓';badge='Completado';}
+      else if(r.used>0){st='doing';dot='●';badge='En curso';}
+      // primer item no completado = próximo paso
+      if(st!=='done' && !nextItem) nextItem=r;
+      return `<li>
+        <span class="tl-dot ${st}">${dot}</span>
+        <div class="tl-name">${r.name}<span class="tl-badge ${st}">${badge}</span></div>
+        <div class="tl-meta">${r.desc} · ${r.used}/${r.est} HH</div>
+      </li>`;
+    }).join('');
+
+    // ---------- Próximo paso (next-card) ----------
+    if(nextItem){
+      $('nextTitle').textContent = nextItem.used>0 ? 'Continuar: '+nextItem.name : nextItem.name;
+      $('nextDesc').textContent  = nextItem.desc;
+    }
+
+    // ---------- Lo que depende de ti ----------
+    const todos=[
+      {ok:true,  t:"Compartir base de conocimiento (FAQs)", d:"Recibido · listo para el bot"},
+      {ok:true,  t:"Agendar y confirmar el Kickoff",        d:"Realizado el 25 jul"},
+    ];
+    if(p.epTotal>0){
+      todos.push({ok:false,t:"Entregar credenciales de API",  d:`Necesarias para conectar los ${p.epTotal} endpoints`});
+      todos.push({ok:false,t:"Confirmar contacto técnico",    d:"Quién valida la integración de tu lado"});
+    } else {
+      todos.push({ok:false,t:"Cargar documentos por tu parte", d:"La integración a sistemas corre por tu lado en este plan"});
+    }
+    todos.push({ok:false,t:"Revisar y aprobar el flujo base", d:"Para pasar a la puesta en marcha"});
+
+    $('clientTodos').innerHTML = todos.map(x=>
+      `<li class="${x.ok?'ok':''}">
+        <span class="box ${x.ok?'ok':'pend'}">${x.ok?'✓':'!'}</span>
+        <div><div class="tt">${x.t}</div><div class="td">${x.d}</div></div>
+      </li>`
+    ).join('');
+  }
+
+  document.querySelectorAll('#planSeg button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.querySelectorAll('#planSeg button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      render(b.dataset.plan);
+    });
+  });
+
+  render("1");
+
+  /* ---------- Confirmación de inicio (dos caminos honestos) ---------- */
+  const cChk=$('consentChk'), cBtn=$('consentBtn'), cMeta=$('consentMeta'), acceptBlock=$('acceptBlock');
+
+  function currentChoice(){ return document.querySelector('input[name="startOpt"]:checked').value; }
+
+  function syncConsentUI(){
+    const choice=currentChoice();
+    const notice=$('consentNotice');
+    if(choice==='empezar'){
+      // camino de aceptación real: exige leer el alcance y marcar el checkbox
+      acceptBlock.style.display='block';
+      notice.className='consent-notice go';
+      $('cnIco').textContent='✅';
+      $('cnText').innerHTML='<b>Listo para arrancar.</b> Al confirmar, tu documentación queda declarada como el alcance completo y el equipo de Adereso podrá iniciar el desarrollo.';
+      cBtn.textContent='Aceptar alcance e iniciar servicio';
+      cBtn.className='btn-primary go';
+      cMeta.textContent='Al enviar, autorizas al equipo de Adereso a iniciar el desarrollo con lo entregado.';
+      cBtn.disabled=!cChk.checked;
+    } else {
+      // camino de espera: no es aceptación, es un aviso de "aún no inicien"
+      acceptBlock.style.display='none';
+      notice.className='consent-notice';
+      $('cnIco').textContent='💡';
+      $('cnText').innerHTML='<b>Te recomendamos completar tu documentación</b> (API, sitio web o archivos) antes de iniciar, para que el desarrollo parta con el alcance completo. Avisaremos al equipo de que aún no inicie.';
+      cBtn.textContent='Avisar al equipo que sigo cargando';
+      cBtn.className='btn-primary wait';
+      cMeta.textContent='No se iniciará el desarrollo hasta que confirmes que tu documentación está completa.';
+      cBtn.disabled=false;
+    }
+  }
+
+  document.querySelectorAll('#startChoice .opt').forEach(opt=>{
+    opt.addEventListener('click',()=>{
+      document.querySelectorAll('#startChoice .opt').forEach(o=>o.classList.remove('sel'));
+      opt.classList.add('sel');
+      opt.querySelector('input').checked=true;
+      syncConsentUI();
+    });
+  });
+  if(cChk) cChk.addEventListener('change',syncConsentUI);
+  syncConsentUI();
+
+  if(cBtn){
+    cBtn.addEventListener('click',()=>{
+      const now=new Date();
+      const fecha=now.toLocaleDateString('es-CL',{day:'2-digit',month:'long',year:'numeric'})+
+                  ' a las '+now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+      const choice=currentChoice();
+      const sent=$('consentSent');
+
+      if(choice==='empezar'){
+        sent.classList.remove('wait');
+        $('consentSentIco').textContent='✅';
+        $('consentSentBody').innerHTML=
+          `<b>Alcance aceptado · servicio autorizado.</b> Registrado a nombre de <b>Cliente Enel</b> el ${fecha}. `+
+          `El equipo de Adereso queda habilitado para iniciar el desarrollo con la documentación entregada.`;
+        cBtn.textContent='Alcance aceptado ✓';
+      } else {
+        sent.classList.add('wait');
+        $('consentSentIco').textContent='⏳';
+        $('consentSentBody').innerHTML=
+          `<b>Aviso registrado · en espera.</b> El ${fecha} indicaste que aún estás reuniendo documentación. `+
+          `El equipo de Adereso <b>no iniciará el desarrollo</b> hasta que confirmes que tu material está completo.`;
+        cBtn.textContent='Aviso enviado ✓';
+      }
+
+      sent.style.display='flex';
+      cBtn.disabled=true;
+      if(cChk) cChk.disabled=true;
+      document.querySelectorAll('#startChoice .opt').forEach(o=>o.style.pointerEvents='none');
+      $('consentCard').classList.add('locked');
+      sent.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+  }
+</script>
+</body>
+</html>
